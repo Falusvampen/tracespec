@@ -21,7 +21,7 @@ jobs:
         with:
           ref: ${{ github.base_ref }}
           persist-credentials: false
-      - uses: Falusvampen/ai-pr-reviewer@v1.0.0
+      - uses: Falusvampen/ai-pr-reviewer@v1.0.1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           llm-api-key: ${{ secrets.LLM_API_KEY }}
