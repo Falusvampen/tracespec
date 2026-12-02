@@ -47,11 +47,26 @@ test('public/.nojekyll is an empty file', () => {
   assert.equal(readRepoFile('public/.nojekyll'), '');
 });
 
-test('Pages builds under /tracespec, uploads out, and deploys the artifact', () => {
+function assertVerificationSteps(workflow) {
+  assert.match(workflow, /^ +node-version: '22'$/m);
+  assert.match(workflow, /- run: npm ci\n +- run: npm run typecheck\n +- run: npm test\n +- run: npm run build\n +env:\n +NEXT_PUBLIC_BASE_PATH: \/tracespec$/m);
+}
+
+test('pull requests run the verification suite with read-only permissions', () => {
+  const workflow = readRepoFile('.github/workflows/pr-checks.yml').replace(/\r\n/g, '\n');
+
+  assert.match(workflow, /^on:\n  pull_request:\n\npermissions:\n  contents: read\n\njobs:$/m);
+  assertVerificationSteps(workflow);
+  assert.doesNotMatch(workflow, /actions\/(?:upload-pages-artifact|deploy-pages)@/);
+});
+
+test('pushes to main verify and build under /tracespec before deploying the Pages artifact', () => {
   const workflow = readRepoFile('.github/workflows/deploy-pages.yml').replace(/\r\n/g, '\n');
 
-  assert.match(workflow, /- run: npm run build\n +env:\n +NEXT_PUBLIC_BASE_PATH: \/tracespec$/m);
+  assert.match(workflow, /^on:\n  push:\n    branches: \[main\]$/m);
+  assertVerificationSteps(workflow);
   assert.match(workflow, /- uses: actions\/upload-pages-artifact@v3\n +with:\n +path: \.\/out$/m);
+  assert.match(workflow, /^  deploy:\n    needs: build$/m);
   assert.match(workflow, /^ +uses: actions\/deploy-pages@v4$/m);
 });
 
@@ -99,9 +114,15 @@ test('static export contains index.html, .nojekyll, and the workspace shell', {
   assert.equal([...html.matchAll(/role="tab"/g)].length, 5);
   assert.equal([...html.matchAll(/role="tabpanel"/g)].length, 5);
   assert.equal([...html.matchAll(/role="tabpanel"[^>]*\bhidden(?:="")?/g)].length, 4);
-  assert.equal([...html.matchAll(/<button[^>]*\bdisabled(?:="")?/g)].length, 4);
-  assert.match(html, /<strong>0<\/strong> Errors/);
-  assert.match(html, /<strong>0<\/strong> Warnings/);
+  assert.match(html, /<button[^>]*\bdisabled(?:="")?[^>]*>Export ZIP \(PR 4\)<\/button>/);
+  for (const action of ['Load Example', 'New Empty', 'Import JSON', 'Export JSON']) {
+    assert.match(html, new RegExp(`<button(?![^>]*\\bdisabled)[^>]*>${action}</button>`));
+  }
+  assert.match(html, /Retail Chain Data-Serving Layer/);
+  assert.match(html, /Sync Italicized Terms/);
+  assert.match(html, /No validation issues\./);
+  assert.match(html, /<strong>0<\/strong> (?:<!-- -->)?Errors/);
+  assert.match(html, /<strong>0<\/strong> (?:<!-- -->)?Warnings/);
 
   const assets = [...html.matchAll(/(?:href|src)="([^"?]*\/_next\/[^"?]+)(?:\?[^\"]*)?"/g)];
   assert.ok(assets.length > 0, 'No Next.js assets were referenced');
