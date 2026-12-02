@@ -11,7 +11,7 @@ function readRepoFile(path) {
 test('AI PR review workflow uses the pinned reviewer and base-branch context', () => {
   const workflow = readRepoFile('.github/workflows/ai-pr-review.yml');
 
-  assert.match(workflow, /^[ \t]*-[ \t]+uses:[ \t]+Falusvampen\/ai-pr-reviewer@v1\.0\.0[ \t]*\r?$/m);
+  assert.match(workflow, /^[ \t]*-[ \t]+uses:[ \t]+Falusvampen\/ai-pr-reviewer@v1\.0\.1[ \t]*\r?$/m);
   assert.match(workflow, /^[ \t]*ref:[ \t]+\$\{\{ github\.base_ref \}\}[ \t]*\r?$/m);
   assert.match(workflow, /^[ \t]*review-context-dir:[ \t]+(['"]?)\.github\/review-context\1[ \t]*\r?$/m);
 });
