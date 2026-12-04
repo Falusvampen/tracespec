@@ -1,0 +1,10 @@
+.editor {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.rowDetails {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.75rem;
+}

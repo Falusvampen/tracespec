@@ -1,0 +1,61 @@
+.editor {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.rowDetails {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.75rem;
+}
+
+.choices {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+}
+
+.choices p {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.pills label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--border-default);
+  border-radius: 1rem;
+  background: var(--surface-panel);
+  cursor: pointer;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.pills label:has(input:checked) {
+  border-color: var(--accent-focus);
+  background: var(--accent-surface);
+  color: var(--accent-text);
+}
+
+.pills input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--accent-focus);
+}
